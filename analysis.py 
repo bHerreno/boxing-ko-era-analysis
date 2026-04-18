@@ -1,0 +1,159 @@
+import pandas as pd
+import statsmodels.api as sm
+
+
+def load_data() -> pd.DataFrame:
+    """Create the base dataframe with boxer ID, KOs, and career years."""
+    rows = [
+        {"ID": "Billy Bird", "ko": 138, "start_year": 1920, "end_year": 1948},
+        {"ID": "Archie Moore", "ko": 132, "start_year": 1935, "end_year": 1963},
+        {"ID": "Young Stribling", "ko": 126, "start_year": 1921, "end_year": 1933},
+        {"ID": "Sam Langford", "ko": 126, "start_year": 1902, "end_year": 1926},
+        {"ID": "Buck Smith", "ko": 120, "start_year": 1987, "end_year": 2009},
+        {"ID": "Kid Azteca", "ko": 114, "start_year": 1932, "end_year": 1961},
+        {"ID": "George Odwell", "ko": 111, "start_year": 1930, "end_year": 1945},
+        {"ID": "Sugar Ray Robinson", "ko": 109, "start_year": 1940, "end_year": 1965},
+        {"ID": "Peter Maher", "ko": 107, "start_year": 1887, "end_year": 1913},
+        {"ID": "Sandy Saddler", "ko": 103, "start_year": 1944, "end_year": 1956},
+        {"ID": "Henry Armstrong", "ko": 101, "start_year": 1931, "end_year": 1945},
+        {"ID": "Joe Gans", "ko": 100, "start_year": 1891, "end_year": 1909},
+        {"ID": "Jimmy Wilde", "ko": 98, "start_year": 1911, "end_year": 1923},
+        {"ID": "Len Wickwar", "ko": 94, "start_year": 1928, "end_year": 1947},
+        {"ID": "Jorge Castro (boxer)", "ko": 90, "start_year": 1987, "end_year": 2007},
+        {"ID": "Tiger Jack Fox", "ko": 89, "start_year": 1928, "end_year": 1950},
+        {"ID": "Jock McAvoy", "ko": 88, "start_year": 1927, "end_year": 1945},
+        {"ID": "Julio César Chávez", "ko": 86, "start_year": 1980, "end_year": 2005},
+        {"ID": "Yori Boy Campas", "ko": 83, "start_year": 1987, "end_year": 2018},
+        {"ID": "Chalky Wright", "ko": 83, "start_year": 1928, "end_year": 1948},
+        {"ID": "Tommy Freeman", "ko": 83, "start_year": 1920, "end_year": 1938},
+        {"ID": "Jose Luis Ramirez", "ko": 82, "start_year": 1973, "end_year": 1990},
+        {"ID": "Charles Ledoux", "ko": 81, "start_year": 1909, "end_year": 1926},
+        {"ID": "Ted Kid Lewis", "ko": 80, "start_year": 1909, "end_year": 1929},
+        {"ID": "Fritzie Zivic", "ko": 80, "start_year": 1931, "end_year": 1949},
+        {"ID": "Rubén Olivares", "ko": 79, "start_year": 1965, "end_year": 1988},
+        {"ID": "George Godfrey", "ko": 77, "start_year": 1919, "end_year": 1937},
+        {"ID": "George Chaney", "ko": 76, "start_year": 1910, "end_year": 1928},
+        {"ID": "Torpedo Billy Murphy", "ko": 76, "start_year": 1882, "end_year": 1911},
+        {"ID": "Roberto Durán", "ko": 70, "start_year": 1968, "end_year": 2001},
+        {"ID": "George Foreman", "ko": 68, "start_year": 1967, "end_year": 1997},
+        {"ID": "Carlos Zárate Serna", "ko": 63, "start_year": 1970, "end_year": 1988},
+        {"ID": "Eduardo Lausse", "ko": 62, "start_year": 1947, "end_year": 1960},
+        {"ID": "Alexis Argüello", "ko": 62, "start_year": 1968, "end_year": 1995},
+        {"ID": "Jack Kid Berg", "ko": 61, "start_year": 1923, "end_year": 1945},
+        {"ID": "Larry Gains", "ko": 61, "start_year": 1923, "end_year": 1942},
+        {"ID": "Jose Luis Castillo", "ko": 57, "start_year": 1990, "end_year": 2014},
+        {"ID": "Bob Fitzsimmons", "ko": 57, "start_year": 1882, "end_year": 1914},
+        {"ID": "Jose Napoles", "ko": 54, "start_year": 1958, "end_year": 1975},
+        {"ID": "Bennie Briscoe", "ko": 53, "start_year": 1962, "end_year": 1982},
+        {"ID": "Wladimir Klitschko", "ko": 53, "start_year": 1996, "end_year": 2017},
+        {"ID": "Shannon Briggs", "ko": 53, "start_year": 1992, "end_year": 2016},
+        {"ID": "Joe Louis", "ko": 52, "start_year": 1934, "end_year": 1951},
+        {"ID": "Marvin Hagler", "ko": 52, "start_year": 1973, "end_year": 1987},
+        {"ID": "Ezzard Charles", "ko": 52, "start_year": 1940, "end_year": 1959},
+        {"ID": "Kid Chocolate", "ko": 51, "start_year": 1928, "end_year": 1938},
+        {"ID": "Jorge Vaca", "ko": 51, "start_year": 1978, "end_year": 2002},
+        {"ID": "Jorge Paez", "ko": 51, "start_year": 1984, "end_year": 2003},
+        {"ID": "Marco Antonio Rubio", "ko": 51, "start_year": 2000, "end_year": 2015},
+        {"ID": "Muhammad Ali", "ko": 49, "start_year": 1960, "end_year": 1981},
+    ]
+    return pd.DataFrame(rows)
+
+
+def add_derived_variables(df: pd.DataFrame) -> pd.DataFrame:
+    """Add derived variables used in the analysis."""
+    df = df.copy()
+
+    df["career_length"] = df["end_year"] - df["start_year"]
+    df["ko_per_year"] = df["ko"] / df["career_length"]
+    df["peak_era"] = (
+        (df["end_year"] >= 1920) & (df["end_year"] <= 1950)
+    ).astype(int)
+
+    return df
+
+
+def fit_binary_peak_model(df: pd.DataFrame):
+    """
+    Fit the binary model:
+        ko ~ peak_era
+    where peak_era = 1 if end_year in [1920, 1950], else 0.
+    """
+    X = sm.add_constant(df["peak_era"])
+    y = df["ko"]
+    model = sm.OLS(y, X).fit()
+    return model
+
+
+def print_descriptives(df: pd.DataFrame) -> None:
+    """Print a compact descriptive summary."""
+    print("\n=== Data preview ===")
+    print(df.head())
+
+    print("\n=== Derived variables preview ===")
+    print(
+        df[
+            [
+                "ID",
+                "ko",
+                "start_year",
+                "end_year",
+                "career_length",
+                "ko_per_year",
+                "peak_era",
+            ]
+        ].head()
+    )
+
+    print("\n=== Group means by peak_era ===")
+    print(
+        df.groupby("peak_era")[["ko", "ko_per_year", "career_length"]]
+        .mean()
+        .round(3)
+    )
+
+    print("\n=== Frequency of end_year for fighters with KO/year >= 7 ===")
+    high_intensity = df.loc[df["ko_per_year"] >= 7, "end_year"].value_counts().sort_index()
+    print(high_intensity)
+
+
+def print_interpretation(model) -> None:
+    """Print a short interpretation of the fitted model."""
+    intercept = model.params["const"]
+    beta_peak = model.params["peak_era"]
+    p_value = model.pvalues["peak_era"]
+    r2 = model.rsquared
+
+    print("\n=== Compact interpretation ===")
+    print(f"Baseline mean KO outside peak era: {intercept:.3f}")
+    print(f"Difference for peak era (1920-1950): {beta_peak:.3f}")
+    print(f"R-squared: {r2:.3f}")
+    print(f"p-value for peak_era: {p_value:.4f}")
+
+    if p_value < 0.05:
+        print(
+            "\nInterpretation: fighters ending their careers in 1920-1950 "
+            f"show about {beta_peak:.1f} more KOs on average than the rest."
+        )
+    else:
+        print(
+            "\nInterpretation: the estimated peak-era effect is not statistically "
+            "clear at the 0.05 level."
+        )
+
+
+def main() -> None:
+    df = load_data()
+    df = add_derived_variables(df)
+
+    print_descriptives(df)
+
+    model = fit_binary_peak_model(df)
+
+    print("\n=== OLS model: ko ~ peak_era ===")
+    print(model.summary())
+
+    print_interpretation(model)
+
+
+if __name__ == "__main__":
+    main()
